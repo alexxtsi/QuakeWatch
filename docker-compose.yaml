@@ -1,0 +1,24 @@
+services:
+  quakewatch:
+    build: .
+    image: quakewatch_app:v1.0.1
+    volumes:
+      # Maps the app-logs volume to the container's /app/logs directory.
+      - app-logs:/app/logs
+    ports:
+      # Maps host port 8080 to container port 5000.
+      - "8080:5000"
+    # Restarts the container automatically unless it is explicitly stopped.
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      # Marks the container unhealthy after 3 failed checks.
+      retries: 3
+      # Starts health checks at 10-second intervals.
+      start_interval: 10s
+      # Gives the container 20 seconds to start before health check failures count.
+      start_period: 10s
+volumes:
+  app-logs:
