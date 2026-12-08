@@ -1,0 +1,25 @@
+
+# Git
+.git
+.gitignore
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python generated files
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Runtime logs
+logs/
+*.log
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Local environment and secrets
+.env
+.env.*

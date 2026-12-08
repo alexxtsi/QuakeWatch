@@ -1,77 +1,186 @@
-![Screenshot of QuakeWatch](static/experts-logo.svg)
-
 # QuakeWatch
 
-**QuakeWatch** is a Flask-based web application designed to display real-time and historical earthquake data. It visualizes earthquake statistics with interactive graphs and provides detailed information sourced from the USGS Earthquake API. Built using an object‑oriented design and modular structure, QuakeWatch separates templates, utility functions, and route definitions, making it both scalable and maintainable. The application is also containerized with Docker for easy deployment.
+QuakeWatch is a Python Flask application that retrieves earthquake data from the USGS Earthquake API and provides earthquake monitoring and visualization.
 
-## Features
+This repository contains the containerized version of QuakeWatch, developed as part of the DevOps Experts final project.
 
-- **Real-Time & Historical Data:** Fetches earthquake data from the USGS API.
-- **Interactive Graphs:** Displays earthquake counts over various time periods (e.g., last 30 days, 5-year view) using Matplotlib.
-- **Top Earthquake Events:** Shows the top 5 worldwide earthquakes (last 30 days) by magnitude.
-- **Recent Earthquake Details:** Highlights the most recent earthquake event.
-- **RESTful Endpoints:** Provides endpoints for health checks, status, connectivity tests, and raw data.
-- **Clean UI:** Built with Bootstrap 5, featuring a professional navigation bar with a logo.
-- **Dockerized:** Easily containerized for streamlined deployment.
+## Technologies
 
-## Project Structure
+- Python 3.11
+- Flask
+- Docker
+- Docker Compose
+- USGS Earthquake API
 
-```
-QuakeWatch/
-├── app.py                  # Application factory and entry point
-├── dashboard.py            # Blueprint & route definitions using OOP style
-├── utils.py                # Helper functions and custom Jinja2 filters
-├── requirements.txt        # Python dependencies
-├── static/
-│   └── experts-logo.svg    # Logo file used in the UI
-└── templates/              # Jinja2 HTML templates
-    ├── base.html           # Base template with common layout and navigation
-    ├── main_page.html      # Home page content
-    └── graph_dashboard.html# Dashboard view with graphs and earthquake details
+## Prerequisites
+
+- Docker Engine
+- Docker Compose V2
+- Git
+- Internet connection for retrieving earthquake data
+
+## Clone the Repository
+
+```bash
+git clone https://github.com/alexxtsi/QuakeWatch.git
+cd QuakeWatch
 ```
 
-## Installation
+## Build the Docker Image
 
-### Locally
+```bash
+docker build -t quakewatch_app:v1.0.1 .
+```
 
-1. **Clone the Repository:**
+## Run Using Docker
 
-   ```bash
-   git clone https://github.com/yourusername/QuakeWatch.git
-   cd QuakeWatch
-   ```
+```bash
+docker run -d \
+  --name quakewatch \
+  -p 8080:5000 \
+  -v quakewatch-logs:/app/logs \
+  quakewatch_app:v1.0.1
+```
 
-2. **Set Up a Virtual Environment (optional but recommended):**
+The application will be available at:
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
+http://localhost:8080
 
-3. **Install Dependencies:**
+## Run Using Docker Compose
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Build and start the application:
 
-## Running the Application Locally
+```bash
+docker compose up -d --build
+```
 
-1. **Start the Flask Application:**
+Check the container status:
 
-   ```bash
-   python app.py
-   ```
+```bash
+docker compose ps
+```
 
-2. **Access the Application:**
+View application logs:
 
-   Open your browser and visit [http://127.0.0.1:5000](http://127.0.0.1:5000) to view the dashboard.
+```bash
+docker compose logs -f
+```
 
+Stop the application:
 
-## Custom Jinja2 Filter
+```bash
+docker compose down
+```
 
-The project includes a custom filter `timestamp_to_str` that converts epoch timestamps to human-readable strings. This filter is registered during application initialization and is used in the templates to format earthquake event times.
+## Run Using Docker Hub
 
-## Known Issues
+Pull the published image:
 
-- **SSL Warning:** You might see a warning regarding LibreSSL when using urllib3. This is informational and does not affect the functionality of the application.
-- **Matplotlib Backend:** The application forces Matplotlib to use the `Agg` backend for headless rendering. Ensure this setting is applied before any Matplotlib imports to avoid GUI-related errors.
+```bash
+docker pull DOCKERHUB_USERNAME/quakewatch:v1.0.1
+```
+
+Run the container:
+
+```bash
+docker run -d \
+  --name quakewatch \
+  -p 8080:5000 \
+  -v quakewatch-logs:/app/logs \
+  DOCKERHUB_USERNAME/quakewatch:v1.0.1
+```
+
+## Container Configuration
+
+| Property | Value |
+|---|---|
+| Base image | python:3.11-slim |
+| Application directory | /app |
+| Container port | 5000 |
+| Host port | 8080 |
+| Container user | quakeapp |
+| UID/GID | 10001 |
+| Log directory | /app/logs |
+| Image version | v1.0.1 |
+
+## Docker Compose Features
+
+- Automatic container restart using `unless-stopped`.
+- Persistent application logs using a named Docker volume.
+- Application health monitoring using Docker health checks.
+- Non-root container execution.
+- Automatic creation of a dedicated Docker network.
+
+## Health Check
+
+The application exposes a health endpoint at:
+
+http://localhost:8080/health
+
+To verify application availability:
+
+```bash
+curl -fsS http://localhost:8080/health
+```
+
+Docker Compose health check configuration:
+
+| Parameter | Value |
+|---|---|
+| Interval | 30 seconds |
+| Timeout | 5 seconds |
+| Retries | 3 |
+| Start period | 10 seconds |
+
+The health check verifies application responsiveness. It does not verify external USGS API availability.
+
+## Persistent Logs
+
+Application logs are stored in a named Docker volume mounted at `/app/logs`.
+
+List Docker volumes:
+
+```bash
+docker volume ls
+```
+
+Logs are preserved when the container is stopped, removed or recreated, provided the volume is retained.
+
+## Build, Tag and Publish
+
+Authenticate with Docker Hub:
+
+```bash
+docker login
+```
+
+Tag the local image:
+
+```bash
+docker tag quakewatch_app:v1.0.1 \
+  DOCKERHUB_USERNAME/quakewatch:v1.0.1
+```
+
+Push the image to Docker Hub:
+
+```bash
+docker push DOCKERHUB_USERNAME/quakewatch:v1.0.1
+```
+
+## Project Scope
+
+Phase 1 of the DevOps Experts final project focuses on containerizing the QuakeWatch application using Docker and Docker Compose.
+
+The application currently uses Flask's development server and is intended for educational and local testing purposes, not production deployment.
+
+## Acknowledgments
+
+Original QuakeWatch application:
+
+https://github.com/EduardUsatchev/QuakeWatch
+
+Earthquake data provided by the United States Geological Survey (USGS):
+
+https://earthquake.usgs.gov/
+
+Containerization and DevOps implementation by Alexander Tsiganenko.
