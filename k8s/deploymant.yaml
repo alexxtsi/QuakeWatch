@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quakewatch
+  namespace: quakewatch
+  labels:
+    app.kubernetes.io/name: &app quakewatch-app
+    app.kubernetes.io/version: &version v1.0.1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+        app.kubernetes.io/name: *app
+        app.kubernetes.io/version: *version   
+  template:
+    metadata:
+      namespace: quakewatch
+      name: quakewatch
+      labels:
+        app.kubernetes.io/name: *app
+        app.kubernetes.io/version: *version
+    spec:
+      containers:
+      - name: *app
+        image: alextsi037/quakewatch_app:v1.0.1
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        ports:
+          - containerPort: 80
