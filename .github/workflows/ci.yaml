@@ -150,7 +150,7 @@ jobs:
 
       # Building successfully does not guarantee
       # that the application actually works.
-      - name: Smoke test
+      - name: Container smoke test
         run: |
           docker run -d \
             --name quakewatch-ci \
@@ -158,18 +158,20 @@ jobs:
             quakewatch:ci \
             python -m flask --app app:create_app run \
             --host=0.0.0.0 --port=5000
-
+      
           curl --fail \
             --retry 10 \
-            --retry-connrefused \
+            --retry-all-errors \
             --retry-delay 3 \
             --max-time 5 \
-            http://localhost:5000/health
-
-      - name: Print logs on failure
+            http://127.0.0.1:5000/health
+      
+      - name: Container diagnostics
         if: failure()
-        run: docker logs quakewatch-ci || true
-
-      - name: Cleanup
+        run: |
+          docker ps -a
+          docker logs quakewatch-ci
+      
+      - name: Cleanup container
         if: always()
-        run: docker rm -f quakewatch-ci || true
+        run: docker rm -f quakewatch-ci
