@@ -87,7 +87,7 @@ jobs:
 
           curl --fail \
             --retry 10 \
-            --retry-connrefused \
+            --retry-all-errors \
             --retry-delay 3 \
             --max-time 5 \
             http://localhost:5000/health
