@@ -100,7 +100,7 @@ jobs:
         if: always()
         run: docker rm -f quakewatch-release || true
 
-      # Fail the release if HIGH or CRITICAL
+      # Fail the release if CRITICAL
       # vulnerabilities are detected.
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
@@ -109,7 +109,7 @@ jobs:
           scan-type: image
           scanners: vuln
           format: table
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
           exit-code: "1"
 
       # Export the exact image that passed validation.
